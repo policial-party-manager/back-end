@@ -119,6 +119,47 @@ mvn spring-boot:run
 
 ---
 
+## Docker 部署
+
+容器化部署资产：`Dockerfile`（多阶段构建）、`docker-compose.yml`（三服务编排）、`docker/init.sql`（建库脚本）、`.env.example`（环境变量模板）、`maven-settings.xml`（阿里云 Maven 镜像）。
+
+中间件依赖：**MySQL 8.0+、Redis（必需）**，Elasticsearch 可选。
+
+### 本地构建镜像
+
+```bash
+docker build -t policial-party-manager:latest .
+```
+
+### 本地一键启动
+
+```bash
+cp .env.example .env        # 填入 MYSQL_ROOT_PASSWORD / DB_PASSWORD / JWT_SECRET
+docker compose up -d
+docker compose ps           # 三容器 healthy
+```
+
+### 离线部署到服务器（打包镜像 tar）
+
+```bash
+# 本地：把三个镜像打成一个 tar
+docker save policial-party-manager:latest mysql:8.0-debian redis:7-alpine | gzip > pp-images.tar.gz
+
+# 服务器：导入 + 启动（无需联网、无需 JDK/Maven）
+docker load -i pp-images.tar.gz
+docker compose up -d
+```
+
+### 关键注意
+
+- **建库用 `docker/init.sql`**（23 表 + 角色/身份种子）。`sql/databases.sql` 用 `SOURCE` 相对路径、且漏种 `tb_role`，不能直接在容器里用。
+- 数据源 URL 在 `application.yaml` 硬编码 `localhost:3306`，容器内由 `SPRING_DATASOURCE_URL` 覆盖为 `mysql:3306`（compose 已内置）。
+- **Redis 是登录硬依赖**，compose 里 `REDIS_HOST=redis`。
+- 镜像用 `mysql:8.0-debian`（bookworm，x86-64 基线）以兼容老 CPU/虚拟机；默认 `mysql:8.0` 是 el9（x86-64-v2），老 CPU 会报 `CPU does not support x86-64-v2`。
+- 首次启动自动创建超管 `superadmin / 123456`，上线后请立即改密。
+
+---
+
 ## 认证与授权
 
 ### 认证方式（`/api/v1/auth`，唯一免登录前缀）

@@ -46,6 +46,3 @@ data/uploads/
 .env
 .env.*
 !.env.example
-
-### 部署文档（本地/服务器相关，不入库） ###
-docs/deploy/
