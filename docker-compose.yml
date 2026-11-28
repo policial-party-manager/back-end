@@ -1,0 +1,78 @@
+services:
+  mysql:
+    # 用 -debian（bookworm，x86-64 基线）而非默认 el9（x86-64-v2），兼容老 CPU/虚拟机
+    image: mysql:8.0-debian
+    container_name: pp-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: policial_party_manager
+      MYSQL_USER: ${DB_USERNAME:-pp_app}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [backend]
+
+  redis:
+    image: redis:7-alpine
+    container_name: pp-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [backend]
+
+  backend:
+    image: policial-party-manager:latest
+    container_name: pp-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      # 覆盖 application.yaml 里硬编码的 localhost:3306 数据源
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/policial_party_manager?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+      DB_USERNAME: ${DB_USERNAME:-pp_app}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      JWT_SECRET: ${JWT_SECRET}
+      APP_UPLOAD_DIR: /data/uploads
+      # 可选（不配则自动降级）：
+      # ES_URIS: http://elasticsearch:9200
+      # MAIL_HOST: smtp.qq.com
+      # MAIL_PORT: "465"
+      # MAIL_USERNAME: xxx@qq.com
+      # MAIL_PASSWORD: xxx
+      # FRONTEND_BASE_URL: http://your-frontend
+    volumes:
+      - uploads:/data/uploads
+    ports:
+      - "8080:8080"
+    networks: [backend]
+
+volumes:
+  mysql-data:
+  redis-data:
+  uploads:
+
+networks:
+  backend:
