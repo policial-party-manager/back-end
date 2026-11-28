@@ -70,15 +70,15 @@
 
 | 变量 | 必填 | 说明 |
 |------|------|------|
-| `MYSQL_ROOT_PASSWORD` | ✅ | MySQL root 密码（仅初始化用） |
-| `DB_USERNAME` | ✅ | 应用数据库账号（MySQL 初始化会创建并授权） |
-| `DB_PASSWORD` | ✅ | 应用数据库密码 |
-| `JWT_SECRET` | ✅ | 生产必须替换，建议 ≥ 32 字节随机串 |
-| `REDIS_PASSWORD` | ❌ | 留空则无密码（内网可接受，公网建议设） |
-| `ES_URIS` / `ES_USERNAME` / `ES_PASSWORD` | ❌ | 可选，本次不配 |
-| `MAIL_HOST` / `MAIL_PORT` / `MAIL_USERNAME` / `MAIL_PASSWORD` | ❌ | 可选 |
-| `CAS_SERVER_URL` / `CAS_CALLBACK_URL` / `CAS_APP_ID` | ❌ | 可选（学校 CAS） |
-| `FRONTEND_BASE_URL` | ❌ | 可选（SSO 回跳） |
+| `MYSQL_ROOT_PASSWORD` | 是 | MySQL root 密码（仅初始化用） |
+| `DB_USERNAME` | 是 | 应用数据库账号（MySQL 初始化会创建并授权） |
+| `DB_PASSWORD` | 是 | 应用数据库密码 |
+| `JWT_SECRET` | 是 | 生产必须替换，建议 ≥ 32 字节随机串 |
+| `REDIS_PASSWORD` | 否 | 留空则无密码（内网可接受，公网建议设） |
+| `ES_URIS` / `ES_USERNAME` / `ES_PASSWORD` | 否 | 可选，本次不配 |
+| `MAIL_HOST` / `MAIL_PORT` / `MAIL_USERNAME` / `MAIL_PASSWORD` | 否 | 可选 |
+| `CAS_SERVER_URL` / `CAS_CALLBACK_URL` / `CAS_APP_ID` | 否 | 可选（学校 CAS） |
+| `FRONTEND_BASE_URL` | 否 | 可选（SSO 回跳） |
 
 ## 6. 计划采用的文件内容
 
