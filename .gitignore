@@ -41,3 +41,11 @@ src/main/resources/application-secret.yaml
 
 ### 本地附件存储（#33） ###
 data/uploads/
+
+### Docker Compose 环境变量（真实密钥，勿提交） ###
+.env
+.env.*
+!.env.example
+
+### 部署文档（本地/服务器相关，不入库） ###
+docs/deploy/

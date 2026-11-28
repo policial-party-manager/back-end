@@ -1,0 +1,13 @@
+# 构建上下文瘦身：只保留 Dockerfile 需要的 src/、pom.xml
+.git
+.gitignore
+.idea
+.vscode
+target
+data
+*.docx
+*.log
+.env
+.env.*
+!.env.example
+docker
